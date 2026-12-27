@@ -291,6 +291,15 @@ input {
   color: #686b73;
 }
 
+.connect-button {
+  border-radius: 8px;
+  background: #24252a;
+  color: white;
+  padding: 9px 12px;
+  font-size: 12px;
+  text-decoration: none;
+}
+
 .task-list {
   display: flex;
   flex-direction: column;
@@ -393,6 +402,17 @@ input {
   border-radius: 50%;
   background: #57a66a;
   box-shadow: 0 0 0 3px #edf7ef;
+}
+
+.account-disconnected {
+  opacity: 0.72;
+}
+
+.account-disconnected a {
+  color: #5859c7;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
 }
 
 .activity {

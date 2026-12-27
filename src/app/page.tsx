@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 
 type Task = {
   id: number;
@@ -22,6 +22,22 @@ export default function Home() {
   const [tasks, setTasks] = useState(initialTasks);
   const [activeNav, setActiveNav] = useState("Visão geral");
   const [taskTitle, setTaskTitle] = useState("");
+  const [youtube, setYoutube] = useState<{
+    connected: boolean;
+    channel?: { title: string; subscriberCount: string };
+  }>({ connected: false });
+
+  useEffect(() => {
+    fetch("/api/auth/youtube/status")
+      .then((response) => response.json())
+      .then((status) => setYoutube(status))
+      .catch(() => setYoutube({ connected: false }));
+  }, []);
+
+  async function disconnectYouTube() {
+    await fetch("/api/auth/youtube/disconnect", { method: "POST" });
+    setYoutube({ connected: false });
+  }
 
   function addTask(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -147,12 +163,42 @@ export default function Home() {
                 <p className="eyebrow">Conectadas</p>
                 <h2>Minhas contas</h2>
               </div>
-              <button className="ghost-button" type="button">Gerenciar</button>
+              {youtube.connected ? (
+                <button className="ghost-button" onClick={disconnectYouTube} type="button">
+                  Desconectar
+                </button>
+              ) : (
+                <a className="connect-button" href="/api/auth/youtube/start">
+                  Conectar YouTube
+                </a>
+              )}
             </div>
 
             <div className="account-list">
+              {youtube.connected && youtube.channel ? (
+                <div className="account-row" key="youtube">
+                  <span className="account-logo">YT</span>
+                  <span>
+                    <strong>{youtube.channel.title}</strong>
+                    <small>
+                      {Number(youtube.channel.subscriberCount).toLocaleString("pt-BR")} inscritos
+                    </small>
+                  </span>
+                  <span className="status-dot" aria-label="Conectada" />
+                </div>
+              ) : (
+                <div className="account-row account-disconnected" key="youtube">
+                  <span className="account-logo">YT</span>
+                  <span>
+                    <strong>YouTube</strong>
+                    <small>Conta não conectada</small>
+                  </span>
+                  <a href="/api/auth/youtube/start" aria-label="Conectar YouTube">
+                    Conectar
+                  </a>
+                </div>
+              )}
               {[
-                ["YT", "YouTube", "124.8k inscritos"],
                 ["IG", "Instagram", "38.2k seguidores"],
                 ["AD", "Google Ads", "R$ 12.4k gastos"],
               ].map(([initials, name, detail]) => (

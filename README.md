@@ -33,3 +33,14 @@ Acesse `http://localhost:3000`.
 - Workflow de tarefas e notificações
 - Relatórios exportáveis
 - Agente executivo com ações sugeridas
+
+## Conectar YouTube
+
+1. Crie um projeto no Google Cloud Console.
+2. Ative a **YouTube Data API v3**.
+3. Configure uma credencial OAuth 2.0 do tipo aplicativo web.
+4. Adicione `http://localhost:3000/api/auth/youtube/callback` como URI de redirecionamento autorizado.
+5. Copie `.env.local.example` para `.env.local` e preencha as credenciais.
+6. Gere um `SESSION_SECRET` longo e aleatório.
+
+Os tokens são armazenados em um cookie HTTP-only criptografado. Para produção, use persistência server-side com um provedor como Supabase.
